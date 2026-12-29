@@ -1,0 +1,6 @@
+{
+  "exec": "node server.js",
+  "watch": ["server.js", "routes", "controllers", "middleware", "database"],
+  "ignore": ["../frontend"],
+  "ext": "js,json"
+}
