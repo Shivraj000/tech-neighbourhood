@@ -52,8 +52,6 @@ export const register = async (req, res) => {
       });
     }
 
-    // Password is hashed automatically by user.model.js.
-    // Do not hash it manually here.
     await User.create({
       firstName: firstName.trim(),
       lastName: lastName.trim(),
@@ -128,13 +126,17 @@ export const login = async (req, res) => {
       { expiresIn: "1d" }
     );
 
+    const isProduction =
+      process.env.CLIENT_URL?.startsWith("https://");
+
     return res
       .status(200)
       .cookie("token", token, {
         maxAge: 24 * 60 * 60 * 1000,
         httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
+        sameSite: isProduction ? "none" : "lax",
+        secure: Boolean(isProduction),
+        path: "/",
       })
       .json({
         success: true,
@@ -169,13 +171,17 @@ export const login = async (req, res) => {
 
 export const logout = async (req, res) => {
   try {
+    const isProduction =
+      process.env.CLIENT_URL?.startsWith("https://");
+
     return res
       .status(200)
       .cookie("token", "", {
         maxAge: 0,
         httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
+        sameSite: isProduction ? "none" : "lax",
+        secure: Boolean(isProduction),
+        path: "/",
       })
       .json({
         message: "Logged out successfully.",
@@ -212,7 +218,6 @@ export const forgotPassword = async (req, res) => {
       email: normalizedEmail,
     });
 
-    // Avoid revealing whether an account exists.
     if (!user) {
       return res.json({
         success: true,
@@ -296,8 +301,6 @@ export const resetPassword = async (req, res) => {
       });
     }
 
-    // Save plain password.
-    // The model middleware hashes it exactly once.
     user.password = password;
 
     user.resetPasswordToken = undefined;
@@ -412,7 +415,6 @@ export const getPublicProfile = async (req, res) => {
   try {
     const { userId } = req.params;
 
-    // Validate MongoDB user ID.
     if (!mongoose.Types.ObjectId.isValid(userId)) {
       return res.status(400).json({
         success: false,
@@ -420,8 +422,6 @@ export const getPublicProfile = async (req, res) => {
       });
     }
 
-    // Fetch only public profile fields.
-    // Email, password and reset-password fields are excluded.
     const user = await User.findById(userId).select(
       "firstName lastName occupation bio photoUrl instagram linkedin github facebook"
     );
@@ -433,7 +433,6 @@ export const getPublicProfile = async (req, res) => {
       });
     }
 
-    // Fetch only published blogs belonging to this author.
     const blogs = await Blog.find({
       author: userId,
       isPublished: true,
