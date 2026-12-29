@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -245,6 +246,7 @@ const Hero = () => {
           to { transform: scale(1.15); opacity: .4; }
         }
 
+        /* MOBILE: ORIGINAL STYLING PRESERVED */
         @media (max-width: 768px) {
           .tech-hero > .max-w-7xl {
             min-height: calc(100svh - 96px);
@@ -304,13 +306,60 @@ const Hero = () => {
           }
         }
 
+        /* DESKTOP: FIT HERO INTO THE AVAILABLE VIEWPORT */
         @media (min-width: 769px) {
+          .tech-hero > .max-w-7xl {
+            min-height: calc(100svh - 80px);
+            padding-top: 16px;
+            padding-bottom: 16px;
+            gap: 16px;
+          }
+
           .hero-visual-wrap {
             width: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
             position: relative;
+          }
+
+          .tech-visual {
+            max-width: 440px;
+          }
+
+          .hero-copy .hero-badge {
+            margin-bottom: 16px;
+          }
+
+          .hero-copy .hero-heading {
+            margin-bottom: 16px;
+          }
+
+          .hero-copy .hero-description {
+            margin-bottom: 20px;
+          }
+
+          .hero-copy .hero-button {
+            padding: 11px 22px;
+            font-size: 14px;
+          }
+        }
+
+        /* SHORT DESKTOP SCREENS */
+        @media (min-width: 769px) and (max-height: 800px) {
+          .tech-hero > .max-w-7xl {
+            min-height: calc(100svh - 80px);
+            padding-top: 8px;
+            padding-bottom: 8px;
+          }
+
+          .tech-visual {
+            max-width: 390px;
+          }
+
+          .hero-copy .hero-heading {
+            font-size: clamp(2.5rem, 4.5vw, 4rem);
+            line-height: 1.08;
           }
         }
 
@@ -332,10 +381,10 @@ const Hero = () => {
 
         <div className="max-w-7xl mx-auto min-h-[700px] md:min-h-[650px] flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8 py-12 md:py-10 relative">
 
-          {/* Text Section */}
-          <div className="w-full md:w-1/2 text-center md:text-left z-10">
+          {/* TEXT SECTION */}
+          <div className="hero-copy w-full md:w-1/2 text-center md:text-left z-10">
 
-            <div className="inline-flex items-center gap-2 px-4 py-2 mb-6 rounded-full border border-indigo-400/30 bg-indigo-500/10 text-indigo-200 text-sm">
+            <div className="hero-badge inline-flex items-center gap-2 px-4 py-2 mb-6 rounded-full border border-indigo-400/30 bg-indigo-500/10 text-indigo-200 text-sm">
               <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
               Where Tech Minds Connect
             </div>
@@ -344,7 +393,7 @@ const Hero = () => {
               Discover Technology, One Story at a Time.
             </h1>
 
-            <p className="text-base sm:text-lg md:text-xl text-slate-300 mb-8 max-w-xl mx-auto md:mx-0 leading-relaxed">
+            <p className="hero-description text-base sm:text-lg md:text-xl text-slate-300 mb-8 max-w-xl mx-auto md:mx-0 leading-relaxed">
               Explore ideas, share knowledge, and connect with curious minds.
               Your space to discover the ever-evolving world of technology.
             </p>
@@ -377,7 +426,7 @@ const Hero = () => {
             </div>
           </div>
 
-          {/* Animated 3D Background Visual */}
+          {/* ANIMATED 3D VISUAL */}
           <div className="hero-visual-wrap md:w-1/2 flex justify-center items-center relative z-0">
 
             <div className="tech-visual">
