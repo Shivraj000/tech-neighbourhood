@@ -4,8 +4,8 @@ import Signuplogo from "../assets/Signuplogo.jpg";
 import Signuplogosmall from "../assets/Signuplogosmall.jpg";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, CheckCircle2, AlertCircle } from "lucide-react";
-import axios from "axios";
 import { toast } from "react-toastify";
+import { api } from "../lib/api";
 
 function generateStars(count) {
   return Array.from({ length: count }, (_, i) => {
@@ -46,24 +46,14 @@ const Signup = () => {
 
   const [submitting, setSubmitting] = useState(false);
 
-  // Duplicate email modal state
   const [dupeOpen, setDupeOpen] = useState(false);
   const [dupeEmail, setDupeEmail] = useState("");
 
-  // Generate background stars only once
   const STAR_COUNT = 400;
 
-  const stars = useMemo(
-    () => generateStars(STAR_COUNT),
-    []
-  );
+  const stars = useMemo(() => generateStars(STAR_COUNT), []);
+  const shootingStars = useMemo(() => generateShootingStars(), []);
 
-  const shootingStars = useMemo(
-    () => generateShootingStars(),
-    []
-  );
-
-  // Password validation
   const passwordsMatch =
     confirmPassword.length > 0 &&
     user.password === confirmPassword;
@@ -88,7 +78,6 @@ const Signup = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Prevent signup if passwords do not match
     if (user.password !== confirmPassword) {
       toast.error("The passwords do not match. Please check both entries.");
       return;
@@ -97,15 +86,13 @@ const Signup = () => {
     try {
       setSubmitting(true);
 
-      // Only send the original user object to the backend
-      const { data } = await axios.post(
-        "http://localhost:8000/api/v1/user/register",
+      const { data } = await api.post(
+        "/api/v1/user/register",
         user,
         {
           headers: {
             "Content-Type": "application/json",
           },
-          withCredentials: true,
         }
       );
 
@@ -118,7 +105,6 @@ const Signup = () => {
       } else {
         toast.error(data?.message ?? "Signup failed");
       }
-
     } catch (error) {
       const msg =
         error?.response?.data?.message ||
@@ -128,12 +114,10 @@ const Signup = () => {
       console.error(msg);
       toast.error(msg);
 
-      // Open popup if email already exists
       if (String(msg).toLowerCase().includes("email already")) {
         setDupeEmail(user.email);
         setDupeOpen(true);
       }
-
     } finally {
       setSubmitting(false);
     }
@@ -149,7 +133,7 @@ const Signup = () => {
       }}
     >
 
-      {/* Starfield styles - Same as Login */}
+      {/* Starfield styles */}
       <style>{`
         .star {
           position: absolute;
@@ -218,7 +202,6 @@ const Signup = () => {
       {/* Fixed Star Background */}
       <div className="fixed inset-0 z-0 overflow-hidden bg-[#090a0f] pointer-events-none">
 
-        {/* Background Stars */}
         {stars.map((s) => (
           <div
             key={s.id}
@@ -235,7 +218,6 @@ const Signup = () => {
           />
         ))}
 
-        {/* Shooting Stars */}
         {shootingStars.map((st, i) => (
           <div
             key={i}

@@ -2,10 +2,10 @@
 import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
-import axios from "axios";
 import { toast } from "react-toastify";
 import { useDispatch } from "react-redux";
 import { setUser } from "../redux/authSlice";
+import { api } from "../lib/api";
 
 function generateStars(count) {
   return Array.from({ length: count }, (_, i) => {
@@ -43,28 +43,16 @@ const Login = () => {
   const location = useLocation();
   const dispatch = useDispatch();
 
-  // Destination after successful login
   const redirectTo = location.state?.from || "/";
-
-  // Message received from Get Started button
   const loginMessage = location.state?.message;
 
-  // Wrong credentials popup
   const [errOpen, setErrOpen] = useState(false);
   const [errText, setErrText] = useState("Incorrect email or password");
 
-  // Generate background stars only once
   const STAR_COUNT = 400;
 
-  const stars = useMemo(
-    () => generateStars(STAR_COUNT),
-    []
-  );
-
-  const shootingStars = useMemo(
-    () => generateShootingStars(),
-    []
-  );
+  const stars = useMemo(() => generateStars(STAR_COUNT), []);
+  const shootingStars = useMemo(() => generateShootingStars(), []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -85,22 +73,19 @@ const Login = () => {
     try {
       setSubmitting(true);
 
-      const { data } = await axios.post(
-        "http://localhost:8000/api/v1/user/login",
+      const { data } = await api.post(
+        "/api/v1/user/login",
         input,
         {
           headers: {
             "Content-Type": "application/json",
           },
-          withCredentials: true,
         }
       );
 
       if (data?.success) {
-        // Save logged-in user in Redux
         dispatch(setUser(data.user));
 
-        // Save user in localStorage
         localStorage.setItem(
           "tb_user",
           JSON.stringify(data.user)
@@ -110,11 +95,9 @@ const Login = () => {
           data?.message ?? "Logged in successfully"
         );
 
-        // Redirect to the requested page
         navigate(redirectTo, {
           replace: true,
         });
-
       } else {
         const msg = data?.message ?? "Login failed";
 
@@ -130,7 +113,6 @@ const Login = () => {
           setErrOpen(true);
         }
       }
-
     } catch (error) {
       const msg =
         error?.response?.data?.message ||
@@ -138,7 +120,6 @@ const Login = () => {
         "Something went wrong";
 
       console.error(msg);
-
       toast.error(msg);
 
       const low = String(msg).toLowerCase();
@@ -154,7 +135,6 @@ const Login = () => {
 
         setErrOpen(true);
       }
-
     } finally {
       setSubmitting(false);
     }
@@ -163,7 +143,6 @@ const Login = () => {
   return (
     <div className="relative flex flex-col items-center justify-center h-screen overflow-hidden bg-[#090a0f]">
 
-      {/* Starfield styles */}
       <style>{`
         .star {
           position: absolute;
@@ -270,7 +249,6 @@ const Login = () => {
               Login into your account
             </h1>
 
-            {/* Message from Get Started */}
             {loginMessage && (
               <div className="mt-4 rounded-lg border border-indigo-500/40 bg-indigo-500/10 p-3 text-center">
                 <p className="text-sm text-indigo-300">
@@ -320,7 +298,6 @@ const Login = () => {
                 </span>
               </label>
 
-              {/* Password Input and Eye Button */}
               <div className="relative">
 
                 <input
@@ -437,7 +414,6 @@ const Login = () => {
                 >
                   reset your password
                 </Link>.
-
               </p>
 
             </div>
